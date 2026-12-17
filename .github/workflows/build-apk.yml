@@ -2,8 +2,12 @@ name: Gerar APK e publicar Release
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag para recompilar (ex: v1.35)'
+        required: true
 
 permissions:
   contents: write
