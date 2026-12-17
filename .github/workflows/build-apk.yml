@@ -15,9 +15,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - name: Baixar o código
+   steps:
+      - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Definir a versão
         run: echo "VERSION=1.${{ github.run_number }}" >> $GITHUB_ENV
