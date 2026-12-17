@@ -184,9 +184,15 @@ jobs:
       - name: Renomear o APK
         run: cp android/app/build/outputs/apk/${APK_DIR:-debug}/app-${APK_DIR:-debug}.apk PrincesaCati-v$VERSION.apk
 
-      - name: Publicar nova Release
+      - name: Criar Release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ env.VERSION }}
-          name: Versão ${{ env.VERSION }}
-          files: PrincesaCati-v${{ env.VERSION }}.apk
+          files: ...
+
+      - name: Salvar APK para download manual
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ github.event.inputs.tag }}
+          path: '**/*.apk'
