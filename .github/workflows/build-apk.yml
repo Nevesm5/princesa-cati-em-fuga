@@ -15,14 +15,20 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-   steps:
+    steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Definir a versão
-        run: echo "VERSION=1.${{ github.run_number }}" >> $GITHUB_ENV
+        run: |
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            TAG_VER="${{ github.event.inputs.tag }}"
+            echo "VERSION=${TAG_VER#v}" >> $GITHUB_ENV
+          else
+            echo "VERSION=1.${{ github.run_number }}" >> $GITHUB_ENV
+          fi
 
       - name: Instalar Node
         uses: actions/setup-node@v4
@@ -188,11 +194,13 @@ jobs:
         if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
-          files: ...
+          tag_name: v${{ env.VERSION }}
+          name: Versão ${{ env.VERSION }}
+          files: PrincesaCati-v${{ env.VERSION }}.apk
 
       - name: Salvar APK para download manual
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: apk-${{ github.event.inputs.tag }}
-          path: '**/*.apk'
+          path: PrincesaCati-v*.apk
